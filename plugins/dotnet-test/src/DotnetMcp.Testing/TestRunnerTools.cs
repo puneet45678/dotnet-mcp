@@ -105,10 +105,15 @@ public static class TestRunnerTools
         runs = Math.Clamp(runs, 2, 20);
 
         // Build once up-front so the repeated runs skip compilation
-        await ProcessRunner.RunAsync(
+        // (spell out --verbosity: on `dotnet build`, -q means MSBuild's -question, which fails on a stale build)
+        var build = await ProcessRunner.RunAsync(
             "dotnet",
-            $"build \"{projectPath}\" --configuration {configuration} -q",
+            $"build \"{projectPath}\" --configuration {configuration} --verbosity quiet",
             cancellationToken: cancellationToken);
+
+        // Without this, a broken build would look like "no flaky tests found"
+        if (!build.Success)
+            return new FlakeResult { Error = $"Build failed, so no tests were run.\n{build.Output}\n{build.Error}".TrimEnd() };
 
         // Collect per-test outcomes for each run: testName → [(outcome, message)]
         var history = new Dictionary<string, List<(string Outcome, string? Message)>>();

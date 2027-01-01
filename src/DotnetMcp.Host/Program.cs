@@ -8,7 +8,7 @@ var pluginsRoot = ResolvePluginsRoot();
 if (pluginsRoot is null)
 {
     Console.Error.WriteLine("[dotnet-mcp] Could not locate a 'plugins' directory. " +
-        "Set DOTNET_MCP_PLUGINS_DIR or run from the repo root.");
+        "Set DOTNET_MCP_PLUGINS_DIR to its path.");
     return;
 }
 
@@ -32,12 +32,7 @@ static string? ResolvePluginsRoot()
     if (!string.IsNullOrWhiteSpace(env) && Directory.Exists(env))
         return Path.GetFullPath(env);
 
-    // 2. plugins/ relative to current working directory (works for `dotnet run` from repo root)
-    var cwd = Path.Combine(Directory.GetCurrentDirectory(), "plugins");
-    if (Directory.Exists(cwd))
-        return cwd;
-
-    // 3. Walk up from the binary location (works for published / installed scenarios)
+    // 2. Walk up from the binary location (works for the installed tool and for repo builds)
     var dir = new DirectoryInfo(AppContext.BaseDirectory);
     while (dir is not null)
     {
@@ -47,5 +42,7 @@ static string? ResolvePluginsRoot()
         dir = dir.Parent;
     }
 
+    // The working directory is deliberately not searched: MCP clients start the server inside
+    // the user's project, and a "plugins" folder there must not replace ours or be loaded as code.
     return null;
 }

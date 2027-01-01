@@ -315,6 +315,17 @@ public class TestRunnerToolsTests : PluginTestBase
     }
 
     [Fact]
+    public async Task DetectFlakyTests_BuildFails_ReportsErrorInsteadOfNoFlakyTests()
+    {
+        var result = await TestRunnerTools.DetectFlakyTests(
+            SamplePath("SampleBrokenProject"),
+            runs: 2);
+
+        Assert.NotNull(result.Error);
+        Assert.Equal(0, result.TotalRuns);
+    }
+
+    [Fact]
     public async Task DetectFlakyTests_CleanProject_ReportsNoFlakyTests()
     {
         var result = await TestRunnerTools.DetectFlakyTests(

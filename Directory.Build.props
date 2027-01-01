@@ -8,9 +8,11 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <Authors>dotnet-mcp contributors</Authors>
-    <RepositoryUrl>https://github.com/YOUR_USERNAME/dotnet-mcp</RepositoryUrl>
+    <Version>0.1.0</Version>
+    <Authors>Puneet Grover</Authors>
+    <RepositoryUrl>https://github.com/puneet45678/dotnet-mcp</RepositoryUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- Only DotnetMcp.Host is published; it bundles Core and the plugins -->
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
 </Project>

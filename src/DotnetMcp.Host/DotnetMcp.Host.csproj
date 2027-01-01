@@ -2,12 +2,27 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <PackageId>DotnetMcp.Host</PackageId>
-    <Description>MCP server host that discovers and loads dotnet-mcp plugins</Description>
+    <IsPackable>true</IsPackable>
+    <PackAsTool>true</PackAsTool>
+    <PackageId>DotnetMcp.Server</PackageId>
+    <ToolCommandName>dotnet-mcp-server</ToolCommandName>
+    <Description>MCP server that lets AI agents build, test, and run EF Core migrations on .NET projects, returning structured results.</Description>
+    <PackageTags>mcp;model-context-protocol;ai;claude;dotnet-tool;testing;ef-core</PackageTags>
+    <PackageProjectUrl>https://github.com/puneet45678/dotnet-mcp</PackageProjectUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\DotnetMcp.Core\DotnetMcp.Core.csproj" />
+    <!-- Build order only: plugins are loaded from disk at runtime, never referenced -->
+    <ProjectReference Include="..\..\plugins\*\src\*\*.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <!-- Ship the plugins next to the host, where ResolvePluginsRoot finds them -->
+  <ItemGroup>
+    <None Include="..\..\plugins\*\plugin.json;..\..\plugins\*\bin\DotnetMcp.*.dll"
+          LinkBase="plugins" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <ItemGroup>
