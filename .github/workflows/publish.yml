@@ -9,6 +9,9 @@ jobs:
   publish:
     name: Pack & Publish
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write # exchanged for a short-lived NuGet API key
+      contents: read
 
     steps:
       - uses: actions/checkout@v4
@@ -33,5 +36,11 @@ jobs:
       - name: Pack
         run: dotnet pack src/DotnetMcp.Host --configuration Release -p:Version=${{ steps.version.outputs.VERSION }} -o ./artifacts
 
+      - name: NuGet login
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: puneetgrover4031
+
       - name: Push to NuGet
-        run: dotnet nuget push ./artifacts/*.nupkg --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+        run: dotnet nuget push ./artifacts/*.nupkg --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
