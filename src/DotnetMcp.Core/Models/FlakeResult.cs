@@ -10,6 +10,9 @@ public sealed record FlakeResult
 
     /// <summary>Tests that passed in some runs and failed in others.</summary>
     public List<FlakyTest> FlakyTests { get; init; } = [];
+
+    /// <summary>Set when the project could not be built, so no tests were run.</summary>
+    public string? Error { get; init; }
 }
 
 public sealed record FlakyTest

@@ -1,7 +1,7 @@
 # dotnet-mcp
 
 [![CI](https://github.com/puneet45678/dotnet-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/puneet45678/dotnet-mcp/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/puneet45678/dotnet-mcp/blob/main/LICENSE)
 
 A community-extensible **MCP (Model Context Protocol) server** for .NET developers, built on the official [ModelContextProtocol C# SDK](https://github.com/modelcontextprotocol/csharp-sdk).
 
@@ -52,75 +52,64 @@ Claude: calls build_project → gets structured errors → reads the file → fi
 | `run_failed_tests` | Re-run only the tests that failed last time. |
 | `list_tests` | List all test names without running them. |
 | `get_coverage_summary` | Run tests with Coverlet and return line/branch coverage per assembly. |
+| `detect_flaky_tests` | Run the suite several times and report tests with inconsistent results. |
 | `get_test_summary` | Parse an existing `.trx` file into structured results. |
 
 ### `dotnet-ef` *(Entity Framework)*
 
 | Tool | Description |
 |------|-------------|
-| `ef_migrations_list` | List all EF migrations and their applied status. |
+| `ef_list_migrations` | List all EF migrations and their applied status. |
 | `ef_add_migration` | Scaffold a new migration. |
-| `ef_update_database` | Apply pending migrations. |
-| `ef_migrations_script` | Generate a SQL script for pending migrations. |
-| `ef_dbcontext_info` | Show the DbContext connection string and provider. |
+| `ef_remove_migration` | Remove the last unapplied migration. |
+| `ef_update_database` | Apply pending migrations, or migrate to a specific one. |
+| `ef_script_migration` | Generate a SQL script for migrations. |
+| `ef_get_dbcontext_info` | Show each DbContext's provider and connection details. |
+
+Requires the EF CLI: `dotnet tool install --global dotnet-ef`
 
 ---
 
 ## Quick Start
 
-### 1. Clone and build
+### 1. Install the tool
+
+```bash
+dotnet tool install --global DotnetMcp.Server
+```
+
+### 2. Register with Claude Code (global, works in every project)
+
+```bash
+claude mcp add dotnet-mcp -s user -- dotnet-mcp-server
+```
+
+### 3. Or add it to any other MCP client
+
+Claude Desktop (`claude_desktop_config.json`), or a `.mcp.json` checked into your repo:
+
+```json
+{
+  "mcpServers": {
+    "dotnet-mcp": {
+      "command": "dotnet-mcp-server"
+    }
+  }
+}
+```
+
+If the client can't find the command, use the full path: `~/.dotnet/tools/dotnet-mcp-server`.
+
+### Running from source
 
 ```bash
 git clone https://github.com/puneet45678/dotnet-mcp
 cd dotnet-mcp
 dotnet build --configuration Release
+claude mcp add dotnet-mcp -s user -- dotnet "$PWD/src/DotnetMcp.Host/bin/Release/net8.0/DotnetMcp.Host.dll"
 ```
 
-### 2. Register with Claude Code (global — works in every project)
-
-```bash
-claude mcp add dotnet-mcp -s user \
-  -e DOTNET_MCP_PLUGINS_DIR=/path/to/dotnet-mcp/plugins \
-  -- dotnet /path/to/dotnet-mcp/src/DotnetMcp.Host/bin/Release/net8.0/DotnetMcp.Host.dll
-```
-
-Replace `/path/to/dotnet-mcp` with the directory where you cloned the repo.
-
-### 3. Or wire it up to Claude Desktop
-
-Add to `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS):
-
-```json
-{
-  "mcpServers": {
-    "dotnet-mcp": {
-      "command": "dotnet",
-      "args": ["/path/to/dotnet-mcp/src/DotnetMcp.Host/bin/Release/net8.0/DotnetMcp.Host.dll"],
-      "env": {
-        "DOTNET_MCP_PLUGINS_DIR": "/path/to/dotnet-mcp/plugins"
-      }
-    }
-  }
-}
-```
-
-### 4. Or add a workspace `.mcp.json` (checked into your repo)
-
-```json
-{
-  "mcpServers": {
-    "dotnet-mcp": {
-      "command": "dotnet",
-      "args": ["/path/to/dotnet-mcp/src/DotnetMcp.Host/bin/Release/net8.0/DotnetMcp.Host.dll"],
-      "env": {
-        "DOTNET_MCP_PLUGINS_DIR": "/path/to/dotnet-mcp/plugins"
-      }
-    }
-  }
-}
-```
-
-> **Why the DLL directly?** `dotnet run` adds 2-3 seconds of build-check overhead on every startup. Running the DLL directly is instant and avoids MCP client timeouts.
+Set `DOTNET_MCP_PLUGINS_DIR` to load plugins from a different folder.
 
 ---
 
@@ -150,7 +139,7 @@ The host scans `plugins/*/plugin.json` at startup, loads each DLL, and registers
 
 ## Contributing
 
-Want to add a plugin? See [CONTRIBUTING.md](CONTRIBUTING.md).
+Want to add a plugin? See [CONTRIBUTING.md](https://github.com/puneet45678/dotnet-mcp/blob/main/CONTRIBUTING.md).
 
 **Ideas for new plugins:**
 - `dotnet-nuget` — search packages, audit vulnerabilities
@@ -162,4 +151,4 @@ Want to add a plugin? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](https://github.com/puneet45678/dotnet-mcp/blob/main/LICENSE).
